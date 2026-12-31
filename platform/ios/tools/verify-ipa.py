@@ -1,7 +1,7 @@
 """Validate the binary/identifier/model/extension contract without an Apple account."""
 import hashlib, plistlib, struct, sys, zipfile
 from pathlib import Path
-p=Path(sys.argv[1] if len(sys.argv)>1 else 'build/HL-IME-iOS-0.1.2-unsigned.ipa')
+p=Path(sys.argv[1] if len(sys.argv)>1 else 'build/HL-IME-iOS-0.1.3-unsigned.ipa')
 with zipfile.ZipFile(p) as z:
     assert z.testzip() is None
     app='Payload/HLInput.app/'; ext=app+'PlugIns/HLKeyboard.appex/'

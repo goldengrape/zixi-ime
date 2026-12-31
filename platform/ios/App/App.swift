@@ -18,7 +18,7 @@ private struct Guide: View {
             Section("试写") {
                 TextField("输入 nihk，首选应为「你好」", text: $sample, axis: .vertical)
                     .lineLimit(2...5).accessibilityIdentifier("practice")
-                Text("空格选首项，点候选选词，› 翻页。主键盘可直接输入逗号、句号；; 是微软双拼 ing 韵母编码。中/英键切换直输。")
+                Text("空格选首项，点右侧箭头可展开全部候选；点 123 输入逗号、句号等标点。; 是微软双拼 ing 韵母编码。长按空格切换中英，地球键切换其他键盘。")
             }
             Section("隐私") {Text("词库保存在本机。候选只参考光标前最多 32 个字符。输入不会上传，也不会被本键盘写入日志。")}
         }.navigationTitle("HL 双拼") }
