@@ -1,0 +1,12 @@
+#!/bin/sh
+set -eu
+root=${SNAP:-$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)}
+# Host Python and GI/IBus match the installed desktop; do not load arbitrary
+# user Python modules or let an old HL_MODEL_DIR point to a different model.
+export HL_MODEL_DIR="$root/model"
+unset PYTHONHOME PYTHONPATH
+export PYTHONNOUSERSITE=1 PYTHONDONTWRITEBYTECODE=1
+if [ -n "${SNAP_USER_COMMON:-}" ]; then
+    export XDG_DATA_HOME="$SNAP_USER_COMMON/data"
+fi
+exec /usr/bin/python3 -B -s "$root/ibus/engine.py" "$@"

@@ -1,0 +1,9 @@
+#!/bin/sh
+set -eu
+root=${SNAP:-$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)}
+unset PYTHONHOME PYTHONPATH
+export PYTHONNOUSERSITE=1 PYTHONDONTWRITEBYTECODE=1
+if [ -n "${SNAP_USER_COMMON:-}" ]; then
+    export XDG_DATA_HOME="$SNAP_USER_COMMON/data"
+fi
+exec /usr/bin/python3 -B -s "$root/ibus/settings.py" "$@"

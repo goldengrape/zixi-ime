@@ -1,0 +1,105 @@
+# 自编的输入法、桌面及技术领域补充词。词条可删减，不放整句。
+微软双拼	wei ruan shuang pin	8400
+小鹤双拼	xiao he shuang pin	8700
+自然码双拼	zi ran ma shuang pin	2400
+双拼方案	shuang pin fang an	5300
+双拼输入法	shuang pin shu ru fa	9000
+全拼输入法	quan pin shu ru fa	4200
+拼音输入法	pin yin shu ru fa	12000
+输入法引擎	shu ru fa yin qing	3600
+雾凇拼音	wu song pin yin	2700
+言泉输入法	yan quan shu ru fa	2500
+候选窗	hou xuan chuang	2600
+候选词	hou xuan ci	25000
+上屏	shang ping	7000
+用户词库	yong hu ci ku	4000
+简拼	jian pin	4300
+混输	hun shu	3700
+用户目录	yong hu mu lu	13000
+终端命令	zhong duan ming ling	4500
+桌面环境	zhuo mian huan jing	7800
+命令行	ming ling hang	85000
+命令行工具	ming ling hang gong ju	12400
+开源软件	kai yuan ruan jian	63000
+开源项目	kai yuan xiang mu	31000
+软件包	ruan jian bao	49000
+依赖项	yi lai xiang	12500
+代码库	dai ma ku	25600
+代码仓库	dai ma cang ku	11800
+配置文件	pei zhi wen jian	72000
+工作目录	gong zuo mu lu	26000
+分支管理	fen zhi guan li	3900
+代码审查	dai ma shen cha	15700
+代码生成	dai ma sheng cheng	13500
+大语言模型	da yu yan mo xing	58000
+大模型	da mo xing	87000
+多模态	duo mo tai	57000
+生成式	sheng cheng shi	42500
+人工智能	ren gong zhi neng	121000
+智能体	zhi neng ti	60000
+提示词	ti shi ci	78000
+上下文窗口	shang xia wen chuang kou	9600
+推理模型	tui li mo xing	18700
+向量数据库	xiang liang shu ju ku	12500
+检索增强生成	jian suo zeng qiang sheng cheng	5800
+扩散模型	kuo san mo xing	16300
+深度求索	shen du qiu suo	7100
+通义千问	tong yi qian wen	8500
+代码补全	dai ma bu quan	5900
+端侧	duan ce	9200
+显存占用	xian cun zhan yong	7200
+算力	suan li	83000
+幻觉	huan jue	49000
+预训练	yu xun lian	35100
+微调	wei tiao	46000
+分词器	fen ci qi	15100
+量化模型	liang hua mo xing	6500
+启发式学习	qi fa shi xue xi	5400
+核方法	he fang fa	5200
+核函数	he han shu	12500
+岭回归	ling hui gui	5600
+非线性	fei xian xing	54000
+梯度下降	ti du xia jiang	15300
+闭式解	bi shi jie	4800
+过拟合	guo ni he	22900
+神经网络	shen jing wang luo	142000
+双向匹配	shuang xiang pi pei	3600
+重排	chong pai	17200
+重排序	chong pai xu	6300
+语料库	yu liao ku	24500
+大规模语言模型	da gui mo yu yan mo xing	18400
+模型训练	mo xing xun lian	37300
+训练集	xun lian ji	50200
+测试集	ce shi ji	39200
+验证集	yan zheng ji	20500
+数据集	shu ju ji	83500
+响应时间	xiang ying shi jian	31700
+端到端	duan dao duan	35800
+智驾	zhi jia	25700
+人形机器人	ren xing ji qi ren	16000
+小红书	xiao hong shu	70700
+视频号	shi pin hao	55600
+网约车	wang yue che	50600
+打工人	da gong ren	50200
+打个电话	da ge dian hua	88000
+开个会	kai ge hui	33000
+收到了	shou dao le	65000
+回头聊	hui tou liao	24000
+有空吗	you kong ma	24000
+待会儿	dai hui er	91000
+一会儿	yi hui er	115000
+这会儿	zhe hui er	72000
+没关系	mei guan xi	162000
+不用谢	bu yong xie	73000
+没问题	mei wen ti	166000
+麻烦你	ma fan ni	84000
+辛苦了	xin ku le	97000
+谢谢你	xie xie ni	153000
+发给我	fa gei wo	68000
+帮我看	bang wo kan	17600
+我这边	wo zhe bian	49000
+你那边	ni na bian	55000
+你觉得	ni jue de	98000
+我觉得	wo jue de	158000
+〇	ling	80
+嗯	en	15000

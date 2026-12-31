@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=启发双拼设置
+Name[en]=HL-IME Settings
+Comment=设置候选数量、排列和简拼
+Exec=hl-ime.settings
+Icon=preferences-desktop-keyboard
+Terminal=false
+Categories=Settings;

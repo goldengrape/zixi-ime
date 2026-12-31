@@ -1,0 +1,67 @@
+{
+  "baker": {
+    "n": 3000,
+    "sha256": "9841b32f4ae01b6fa43b647da7ab10bfd9ce6f1e5ed56ffd554605d087979f6a",
+    "chars": 35191
+  },
+  "chat": {
+    "n": 3000,
+    "sha256": "76961bfd8ae190fc3c3db5d6b2667e87bffa4774fc3aa4b395e9f688e201b660",
+    "chars": 33820
+  },
+  "tech": {
+    "n": 3000,
+    "sha256": "d648ad5975143f4c4b7835f2bd334af9bd2b7fbca6d354908775f52a73d0b4d6",
+    "chars": 34160
+  },
+  "news": {
+    "n": 3000,
+    "sha256": "bbf112be80f5b97c211651cd4093614e395d98358a31ee330195326261a5d453",
+    "chars": 39347
+  },
+  "short": {
+    "n": 15000,
+    "sha256": "7dcb5f9972bc6695b7c179fe92d1a22038ed7ac958fbdb2f69fad93082dd95e4",
+    "chars": 32098
+  },
+  "short_bare": {
+    "n": 15000,
+    "sha256": "17aaa96304645cddb3aaa4f7017735b1d24194a901d199b3b77de372b01913f2",
+    "chars": 32098
+  },
+  "replay": {
+    "n": 12000,
+    "sha256": "1971f4e3d7b11ce5a016066b068ef08ce50f0e8ae1b2c477da2d6e5939707174",
+    "chars": 142518
+  },
+  "paired": {
+    "n": 8400,
+    "sha256": "7506d18ca36fcb123c61f971fd445f2d4870f41229650847923c15bc136a7051",
+    "chars": 41513
+  },
+  "remaining": {
+    "n": 33600,
+    "sha256": "ed9435f185df1a38bf00ee0c900b1ed6b1d177e8e5b32d09c9bc6da238323f00",
+    "chars": 165201
+  },
+  "dev_chat": {
+    "n": 4000,
+    "sha256": "6fd8d4fbcbfb7b3056e1bb484bf05b4bd5641d86a1969bd90fe23ba8a376a30d",
+    "chars": 34856
+  },
+  "dev_tech": {
+    "n": 4000,
+    "sha256": "23e16cd5977a0d9c332a810d2491ced4e877a5d9b6569f4db51c87eeb5bf8d90",
+    "chars": 36773
+  },
+  "dev_news": {
+    "n": 4000,
+    "sha256": "5bf4b3d4a2eda38d6533b9879fc65a676597434c8c38d8d78b7b7b01606f8e31",
+    "chars": 45395
+  },
+  "dev": {
+    "n": 12000,
+    "sha256": "bd105f93ab2963dff63a24593447c14e8332337de0f2f6a679ff96a76a0065bc",
+    "chars": 117024
+  }
+}

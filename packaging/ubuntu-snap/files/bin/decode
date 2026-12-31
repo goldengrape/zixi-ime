@@ -1,0 +1,10 @@
+#!/bin/sh
+set -eu
+root=${SNAP:-$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)}
+m="$root/model"
+if [ "$#" -eq 0 ] || [ "${1:-}" = "--help" ]; then
+    printf '%s\n' 'hl-ime nihk       # 你好' 'hl-ime --interactive' 'hl-ime --verify nihk'
+    exec "$root/hl_ime_cpp" --help
+fi
+exec "$root/hl_ime_cpp" "$m/base.hlm" --assoc "$m/skip.hla" \
+    --classes "$m/class.hlc" --rank "$m/long.hlr" --short-rank "$m/short.hlr" "$@"

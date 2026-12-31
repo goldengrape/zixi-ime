@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component>
+  <name>org.freedesktop.IBus.HLMSPY</name>
+  <description>HL-IME offline Microsoft Double Pinyin (compact)</description>
+  <exec>/snap/bin/hl-ime.engine --ibus</exec>
+  <version>0.3.0</version>
+  <author>HL-IME</author>
+  <license>Not declared</license>
+  <homepage>https://github.com/goldengrape/zixi-ime</homepage>
+  <textdomain>hl-ime</textdomain>
+  <engines>
+    <engine>
+      <name>hl-mspy</name>
+      <longname>启发双拼 · HL-IME</longname>
+      <description>微软双拼（离线）</description>
+      <language>zh_CN</language>
+      <license>Not declared</license>
+      <author>HL-IME</author>
+      <layout>us</layout>
+      <symbol>双</symbol>
+      <rank>80</rank>
+    </engine>
+  </engines>
+</component>

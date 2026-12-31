@@ -1,0 +1,23 @@
+name: hl-ime
+version: '0.3.0-compact.4'
+summary: Offline Microsoft Double Pinyin
+description: |
+  HL-IME is a local Chinese Microsoft double-pinyin input method.
+  Its compact dictionary and statistical decoder run entirely offline.
+  The package integrates with the Ubuntu IBus desktop input service.
+base: core26
+grade: devel
+confinement: classic
+architectures:
+  - amd64
+apps:
+  hl-ime:
+    command: bin/decode
+  engine:
+    command: bin/engine
+  settings:
+    command: bin/settings
+  register:
+    command: bin/register
+  unregister:
+    command: bin/unregister
