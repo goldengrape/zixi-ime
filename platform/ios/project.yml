@@ -5,8 +5,8 @@ options:
 settings:
   base:
     SWIFT_VERSION: '5.0'
-    MARKETING_VERSION: '0.1.3'
-    CURRENT_PROJECT_VERSION: '4'
+    MARKETING_VERSION: '0.1.4'
+    CURRENT_PROJECT_VERSION: '5'
     TARGETED_DEVICE_FAMILY: '1,2'
 targets:
   HLInput:
@@ -16,7 +16,8 @@ targets:
     info:
       path: Generated/Host.plist
       properties:
-        CFBundleDisplayName: HL 双拼
+        CFBundleDisplayName: 字溪
+        CFBundleName: 字溪
         UILaunchScreen: {}
     settings:
       base:
@@ -37,7 +38,8 @@ targets:
     info:
       path: Generated/Keyboard.plist
       properties:
-        CFBundleDisplayName: HL 双拼
+        CFBundleDisplayName: 字溪
+        CFBundleName: 字溪
         NSExtension:
           NSExtensionPointIdentifier: com.apple.keyboard-service
           NSExtensionPrincipalClass: HLKeyboardController

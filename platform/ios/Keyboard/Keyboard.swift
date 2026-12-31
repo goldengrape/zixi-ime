@@ -119,7 +119,7 @@ private final class Decoder {
         let h=UIHostingController(rootView:Pad(board:board));host=h
         addChild(h);h.view.translatesAutoresizingMaskIntoConstraints=false;view.addSubview(h.view)
         NSLayoutConstraint.activate([h.view.leadingAnchor.constraint(equalTo:view.leadingAnchor),h.view.trailingAnchor.constraint(equalTo:view.trailingAnchor),h.view.topAnchor.constraint(equalTo:view.topAnchor),h.view.bottomAnchor.constraint(equalTo:view.bottomAnchor)])
-        let height=view.heightAnchor.constraint(equalToConstant:256);height.priority = .required;height.isActive=true;heightConstraint=height
+        let height=view.heightAnchor.constraint(equalToConstant:244.8);height.priority = .required;height.isActive=true;heightConstraint=height
         h.didMove(toParent:self)
     }
     override func viewWillAppear(_ animated:Bool){super.viewWillAppear(animated);board.open()}
@@ -128,7 +128,7 @@ private final class Decoder {
         super.viewWillLayoutSubviews()
         let landscape=view.window?.windowScene?.interfaceOrientation.isLandscape == true
         let width=max(320,view.bounds.width)
-        heightConstraint?.constant = landscape ? 206 : min(330,width * 800/1125)
+        heightConstraint?.constant = landscape ? 206 * 765/800 : min(330 * 765/800,width * 765/1125)
     }
     override func textDidChange(_ textInput:UITextInput?){super.textDidChange(textInput);board.cursorChanged()}
     override func selectionDidChange(_ textInput:UITextInput?){super.selectionDidChange(textInput);board.cursorChanged()}
@@ -146,7 +146,9 @@ private struct Globe: UIViewRepresentable {
 
 
 // Measurements of the official Chinese double-pinyin layout, normalized to
-// reference width 1125. No reference photo is shipped with the app.
+// reference width 1125. The 35-unit encoding row was removed in v0.1.4;
+// subtract it from the key rectangles so their bottom-relative geometry stays unchanged.
+// No reference photo is shipped with the app.
 private struct KeyRect {
     let x:CGFloat, y:CGFloat, w:CGFloat, h:CGFloat
 }
@@ -157,12 +159,12 @@ private struct BoardGeometry {
         // constrained landscape, retain horizontal order and compress rows.
         let width=max(1,size.width)
         scale=width/1125
-        height=min(size.height,800*scale)
+        height=min(size.height,765*scale)
         top=max(0,size.height-height)
     }
-    var vertical:CGFloat {height/800}
-    func pos(_ r:KeyRect)->CGPoint {CGPoint(x:(r.x+r.w/2)*scale,y:top+(r.y+r.h/2)*vertical)}
-    var head:CGFloat {159*vertical}
+    var vertical:CGFloat {height/765}
+    func pos(_ r:KeyRect)->CGPoint {CGPoint(x:(r.x+r.w/2)*scale,y:top+(r.y+r.h/2-35)*vertical)}
+    var head:CGFloat {124*vertical}
     static let x:[CGFloat]=[20,130,240,351,461,572,682,792,903,1013]
     static let row3:[CGFloat]=[185,296,406,516,627,737,848]
 }
@@ -300,23 +302,17 @@ private struct Pad:View {
         let bonus=visible.isEmpty ? 0:max(0,available-raw)/CGFloat(visible.count)
         return HStack(spacing:0) {
             VStack(spacing:0) {
-                if !board.keys.isEmpty {
-                    Text(board.keys).font(.system(size:size(31,g),design:.monospaced))
-                        .foregroundStyle(foreground.opacity(0.6)).lineLimit(1).truncationMode(.head)
-                        .frame(maxWidth:.infinity,alignment:.leading).padding(.leading,30*g.scale)
-                        .frame(height:35*g.vertical)
-                }
                 if board.failure {
                     Text("词库未加载 · 英文直输").font(.caption).foregroundStyle(.secondary).frame(maxWidth:.infinity)
                 } else if board.english || board.symbols || board.emoji {
                     Text(board.emoji ? "表情":(board.symbols ? "数字与符号":"English"))
                         .font(.system(size:size(41,g))).foregroundStyle(foreground.opacity(0.55)).frame(maxWidth:.infinity)
                 } else if visible.isEmpty {
-                    Spacer(minLength:0)
+                    Text("无候选").font(.system(size:size(41,g))).foregroundStyle(foreground.opacity(0.55)).frame(maxWidth:.infinity)
                 } else {
                     HStack(spacing:0){
                         ForEach(visible){w in
-                            candidate(w,g,wid:min(available,wordWidth(w,g))+bonus,h:g.head-(board.keys.isEmpty ? 0:35*g.vertical))
+                            candidate(w,g,wid:min(available,wordWidth(w,g))+bonus,h:g.head)
                         }
                     }
                 }
@@ -365,7 +361,7 @@ private struct Pad:View {
                 }
             }
         }.frame(width:1125*g.scale,height:506*g.vertical)
-            .position(x:562.5*g.scale,y:g.top+(159+253)*g.vertical)
+            .position(x:562.5*g.scale,y:g.top+(124+253)*g.vertical)
     }
     var body:some View {
         GeometryReader {p in

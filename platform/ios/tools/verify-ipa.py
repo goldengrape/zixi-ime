@@ -1,13 +1,15 @@
 """Validate the binary/identifier/model/extension contract without an Apple account."""
 import hashlib, plistlib, struct, sys, zipfile
 from pathlib import Path
-p=Path(sys.argv[1] if len(sys.argv)>1 else 'build/HL-IME-iOS-0.1.3-unsigned.ipa')
+p=Path(sys.argv[1] if len(sys.argv)>1 else 'build/HL-IME-iOS-0.1.4-unsigned.ipa')
 with zipfile.ZipFile(p) as z:
     assert z.testzip() is None
     app='Payload/HLInput.app/'; ext=app+'PlugIns/HLKeyboard.appex/'
     for directory, identifier, package in ((app,'com.goldengrape.HLInput','APPL'),(ext,'com.goldengrape.HLInput.Keyboard','XPC!')):
         props=plistlib.loads(z.read(directory+'Info.plist'))
         assert props['CFBundleIdentifier']==identifier and props['CFBundlePackageType']==package
+        assert props['CFBundleDisplayName']=='字溪' and props['CFBundleName']=='字溪'
+        assert props['CFBundleShortVersionString']=='0.1.4' and props['CFBundleVersion']=='5'
         binary=z.read(directory+props['CFBundleExecutable'])
         magic,cpu,_,kind,ncmds=struct.unpack_from('<IIIII',binary)
         assert (magic,cpu,kind)==(0xfeedfacf,0x0100000c,2)
