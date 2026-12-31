@@ -1,11 +1,12 @@
-# HL-IME Ubuntu Snap 0.3.0-compact.4
+# HL-IME Ubuntu Snap 0.3.0-compact.5
 
 本源码仓不提供模型及现成 Snap。以下为具备合法、对应资产后的历史构建、安装说明。
 
-本源码对应的 .4 设置版本 新增实际 GTK 设置窗口。应用列表搜索「启发双拼设置 / HL-IME Settings」，或 HL-IME 状态菜单「设置…」，也可直接运行 `snap run hl-ime.settings`。
+本源码对应的 .5 设置版本 新增实际 GTK 设置窗口。应用列表搜索「启发双拼设置 / HL-IME Settings」，或 HL-IME 状态菜单「设置…」，也可直接运行 `snap run hl-ime.settings`。
 
 - 每页候选：5（默认）、7、9；所有候选仍可翻页，编号按当前页。
 - 候选排列：自动（默认，当前页估算超过92半角单位才转纵排）、始终横排、始终竖排。
+- 翻页键：默认逗号/句号，另选减号/等号或仅 PageUp/PageDown；候选出现时翻页，确认后可直接输入标点。PageUp/PageDown 始终有效。
 - 声母简拼与混输：默认关，可选开。完整双拼、未完成音节、分段与错键纠错保留。
 
 点保存，设置永久保存在 Snap 用户 common 目录 `data/hl-ime/settings.json` 中，退出或重新启动后仍保留；下一次尚未开始的输入生效，无须为设置重装包。打开设置前宜先确认当前输入。
@@ -25,9 +26,9 @@
 在包所在目录执行：
 
 ```sh
-sha256sum -c hl-ime_0.3.0-compact.4_amd64.snap.sha256
+sha256sum -c hl-ime_0.3.0-compact.5_amd64.snap.sha256
 sudo apt install ibus python3-gi gir1.2-ibus-1.0 gir1.2-gtk-3.0
-sudo snap install --dangerous --classic ./hl-ime_0.3.0-compact.4_amd64.snap
+sudo snap install --dangerous --classic ./hl-ime_0.3.0-compact.5_amd64.snap
 snap run hl-ime --verify nihk
 ```
 
@@ -40,7 +41,7 @@ snap run hl-ime --verify nihk
 Ubuntu 设置 → 键盘 → 输入源 → 添加输入源 → 中文（中国）→
 “启发双拼 · HL-IME”。按 Super+Space 切换现有输入源。
 输入 `nihk`，空格确认“你好”；输入 `bzj;` 确认“北京”；
-单按 Shift 中英文切换，数字 1–5（或所设页长）或空格选词，Esc 取消，PageUp/PageDown 翻页。
+单按 Shift 中英文切换，数字 1–5（或所设页长）或空格选词，Esc 取消，按当前所选翻页键或 PageUp/PageDown 翻页。
 
 CLI 测试：`snap run hl-ime nihk` 或 `snap run hl-ime --interactive`。
 个人词典由前端仅记录明确选择的词，位于 Snap 用户 common 目录；
@@ -59,7 +60,7 @@ CLI 测试：`snap run hl-ime nihk` 或 `snap run hl-ime --interactive`。
 
 ```sh
 packaging/ubuntu-snap/build.sh /private/path/to/compact/dist packaging/ubuntu-snap/dist
-packaging/ubuntu-snap/test.sh packaging/ubuntu-snap/dist/hl-ime_0.3.0-compact.4_amd64.snap
+packaging/ubuntu-snap/test.sh packaging/ubuntu-snap/dist/hl-ime_0.3.0-compact.5_amd64.snap
 ```
 
 打包使用 snapd 自身的 `snap pack`（无需 Snapcraft），先校验 12 个锁定源文件，再覆盖当前前端 engine.py、加入 settings.py、生成包内实际文件校验清单，
@@ -114,3 +115,7 @@ Snap 元数据经 `snap pack --check-skeleton` 核对。离线能运行的 CLI�
 ### .4 设置回归
 
 从实际新 Snap 解包验证 13/13 核心/前端文件哈希；.3 的11个未修改文件（含五模型资产与 C++ 核心）逐一相同。实际隔离 IBus：5/7/9项、自动/指定横竖排、翻页数字选词、隐私绕过；完整翻页 `ni` 的173个候选在5项和9项下逐字、顺序一致；简拼开关实时切换后纠错保留。实际 GTK3 隔离窗口改变控件、保存、新独立进程加载、重开、取消通过。测试机 当前 .3 已实际启用，.4 待用户升级验证 GNOME 应用入口。
+
+### .5 翻页键回归
+
+已完成原构建环境中的隔离 IBus 和 GTK 控件回归：6 项策略单元测试、三种翻页设置、实体标点键和中文逗号/句号键值、数字选词、PageUp/PageDown、保存与重启持久化均通过。当前公开仓仅同步源码与测试，不分发这些构建所使用的模型或安装包。

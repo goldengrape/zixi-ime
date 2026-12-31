@@ -66,6 +66,9 @@ def is_private(purpose,hints):
 def key_name(keyval):
     if 33<=keyval<=126:
         return chr(keyval)
+    char=IBus.keyval_to_unicode(keyval)
+    if char in ('，','。'):
+        return char
     return IBus.keyval_name(keyval) or 'Unknown'
 
 
@@ -75,7 +78,7 @@ class HLMSPY(IBus.Engine):
     def __init__(self,*args,**kwargs):
         super().__init__(*args,**kwargs)
         self.settings=load_settings()
-        self.s=Composer(STORE,page_size=self.settings.page_size)
+        self.s=Composer(STORE,page_size=self.settings.page_size,paging=self.settings.paging)
         self.visible=False
         self.table=None
         self.shown=None
@@ -96,6 +99,7 @@ class HLMSPY(IBus.Engine):
             ACTIVE_FLAGS=flags
         self.settings=settings
         self.s.page_size=settings.page_size
+        self.s.paging=settings.paging
 
     def _properties(self):
         props=IBus.PropList()

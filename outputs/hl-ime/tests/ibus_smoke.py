@@ -60,9 +60,9 @@ def check(bus):
         raise RuntimeError(('Could not set the isolated input context engine',ic.get_engine(),bus.get_global_engine()))
     spin(.1)
 
-    def key(s,handled=True):
-        v=ord(s) if len(s)==1 else IBus.keyval_from_name(s)
-        ok=ic.process_key_event(v,0,0)
+    def key(s,handled=True,state=0):
+        v=IBus.unicode_to_keyval(s) if len(s)==1 else IBus.keyval_from_name(s)
+        ok=ic.process_key_event(v,0,state)
         spin(.006)
         signal_refs.clear()
         assert bool(ok)==handled,(s,ok,handled)
@@ -78,10 +78,10 @@ def check(bus):
             first=candidates[-1][:]
             count=positions[-1][2]
             assert count>5
-            key('=')
+            key('.')
             assert positions[-1][:2]==(5,5)
             assert positions[-1][2]==count
-            key('-')
+            key(',')
             assert positions[-1]==(0,5,count)
             assert candidates[-1]==first
             assert orientations[-1]==orientation
@@ -92,6 +92,8 @@ def check(bus):
     enter('wzrrudpnuurufa','微软双拼输入法',IBus.Orientation.VERTICAL,paging=True)
     key(',')
     assert committed[-1]=='，'
+    key('.')
+    assert committed[-1]=='。'
     enter('bzj;','北京',IBus.Orientation.HORIZONTAL,paging=True)
     key('n')
     key('i')
@@ -114,7 +116,7 @@ def check(bus):
     assert orientations[-1]==IBus.Orientation.HORIZONTAL
     assert candidates[-1][0]=='你'
     key('i')
-    key('=')
+    key('.')
     assert positions[-1][0]==5 and positions[-1][1]==5
     expected=candidates[-1][0]
     assert '〔' not in expected and '▸' not in expected
@@ -129,10 +131,10 @@ def check(bus):
         pages=int(match[2])
         words=candidates[-1][:]
         for page in range(2,pages+1):
-            key('=')
+            key('.')
             assert auxiliary[-1].endswith(f'{page}/{pages}'),auxiliary[-1]
             words.extend(candidates[-1])
-        key('=')
+        key('.')
         assert auxiliary[-1].endswith(f'1/{pages}'),auxiliary[-1]
         assert candidates[-1]==words[:size]
         return words
@@ -146,9 +148,9 @@ def check(bus):
     complete9=all_pages(9)
     assert complete9==complete5,(len(complete9),len(complete5))
     print('Complete ordered candidate pool identical at 5/9:',len(complete5))
-    save_settings(Settings(7,'horizontal',True))
+    save_settings(Settings(7,'horizontal',True,'minus-equal'))
     # The existing composition continues with its old preferences.
-    key('=')
+    key('.')
     assert positions[-1][:2]==(9,9)
     assert orientations[-1]==IBus.Orientation.VERTICAL
     key('Escape')
@@ -156,21 +158,61 @@ def check(bus):
     assert positions[-1][1]==7
     assert orientations[-1]==IBus.Orientation.HORIZONTAL
     assert any('〔简拼〕' in c for c in candidates[-1]),candidates[-1]
+    before=len(committed)
+    key('=')
+    assert len(committed)==before and preedit[-1][0]=='wzg'
+    key('-')
     key('Escape')
+    for k in 'nihk': key(k)
+    key(',')
+    assert committed[-1]=='你好，',committed[-1]
+    key('.')
+    assert committed[-1]=='。'
+    save_settings(Settings(5,'auto',False,'pageup-pagedown'))
+    key('n'); key('i')
+    before=len(committed)
+    initial=candidates[-1][:]
+    key('Page_Down')
+    assert candidates[-1]!=initial and len(committed)==before
+    key('Page_Up')
+    assert candidates[-1]==initial and len(committed)==before
+    key('Escape')
+    for k in 'nihk': key(k)
+    key('.')
+    assert committed[-1]=='你好。',committed[-1]
     save_settings(Settings())
+    key('n'); key('i')
+    initial=candidates[-1][:]
+    before=len(committed)
+    key('。')
+    assert candidates[-1]!=initial and preedit[-1][0]=='ni' and len(committed)==before
+    key('，')
+    assert candidates[-1]==initial and preedit[-1][0]=='ni'
+    key('Page_Down')
+    assert candidates[-1]!=initial
+    key('Page_Up')
+    assert candidates[-1]==initial and len(committed)==before
+    key('Escape')
+    key('Shift_L',False)
+    key('Shift_L',True,IBus.ModifierType.RELEASE_MASK)
+    key(',',False); key('.',False)
+    assert len(committed)==before
+    key('Shift_L',False)
+    key('Shift_L',True,IBus.ModifierType.RELEASE_MASK)
     for k in 'wzg': key(k)
     assert positions[-1][1]==5
     assert not any('〔简拼〕' in c for c in candidates[-1])
-    key('=')
+    key('.')
     assert not any('〔简拼〕' in c for c in candidates[-1])
     key('Escape')
     # Check that correction still exists after turning abbreviation off again.
     for k in 'wzrrudpnuurufa': key(k)
-    key('=')
+    key('.')
     assert any('〔纠〕' in c for c in candidates[-1]),candidates[-1]
     key('Escape')
     ic.focus_out()
     print('IBus settings 5/7/9, live safe application, order/count, orientation, abbreviation and correction OK')
+    print('IBus configurable page keys, both punctuation keysyms, PageUp/PageDown, number selection and English punctuation OK')
     print('IBus adaptive layout / page selection / commit / punctuation / reset / private fields OK')
 
 

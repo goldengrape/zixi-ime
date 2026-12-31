@@ -7,12 +7,18 @@ PUNCT = dict(zip(',./?;:!()<>[]\\~^$',
                  ('，','。','、','？','；','：','！','（','）','《','》','【','】','、','～','……','￥')))
 MODIFIERS={'Control_L','Control_R','Super_L','Super_R','Alt_L','Alt_R','Caps_Lock'}
 HINT={1:'简',2:'纠',3:'简拼',4:'分段',5:'个人'}
+PAGE_KEYS={
+    'comma-period':((',', '，'), ('.', '。')),
+    'minus-equal':(('-',), ('=',)),
+    'pageup-pagedown':((),()),
+}
 
 
 class Composer:
-    def __init__(self, store, page_size=9):
+    def __init__(self, store, page_size=9, paging='comma-period'):
         self.store=store
         self.page_size=min(max(5,page_size),9)
+        self.paging=paging
         self.ascii=False
         self.punctuation=True
         self.private=False
@@ -192,12 +198,17 @@ class Composer:
                     self.cursor=len(code)
             self.refresh()
             return True,''
-        if self.keys and key in ('Up','Down','Page_Up','Page_Down','-','='):
+        if self.keys and key in ('Up','Down','Page_Up','Page_Down'):
             if key in ('Up','Down'):
                 self.move(1 if key=='Down' else -1)
             else:
-                self.page_by(-1 if key in ('Page_Up','-') else 1)
+                self.page_by(-1 if key=='Page_Up' else 1)
             return True,''
+        if self.keys and self.items:
+            previous,next_page=PAGE_KEYS[self.paging]
+            if key in previous or key in next_page:
+                self.page_by(-1 if key in previous else 1)
+                return True,''
         if self.keys and key in ('Return','KP_Enter'):
             return True,self._commit(self.preedit)
         if self.keys and key=='Tab':

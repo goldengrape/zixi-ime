@@ -13,6 +13,7 @@ class Settings:
     page_size: int = 5
     layout: str = 'auto'
     abbreviation: bool = False
+    paging: str = 'comma-period'
 
 
 def config_path():
@@ -27,10 +28,11 @@ def load_settings(path=None):
             return default
     except (OSError,ValueError):
         return default
-    page,layout,abbr=(data.get(k) for k in ('page_size','layout','abbreviation'))
+    page,layout,abbr,paging=(data.get(k) for k in ('page_size','layout','abbreviation','paging'))
     return Settings(page if type(page) is int and page in (5,7,9) else 5,
                     layout if layout in ('auto','horizontal','vertical') else 'auto',
-                    abbr if type(abbr) is bool else default.abbreviation)
+                    abbr if type(abbr) is bool else default.abbreviation,
+                    paging if paging in ('comma-period','minus-equal','pageup-pagedown') else 'comma-period')
 
 
 def save_settings(settings,path=None):
@@ -71,14 +73,17 @@ def build_dialog(settings):
     page=combo(0,'每页候选数',[(n,str(n)+' 个') for n in (5,7,9)],settings.page_size)
     layout=combo(1,'候选排列',[('auto','自动（短词横排，长句竖排）'),
                               ('horizontal','始终横排'),('vertical','始终竖排')],settings.layout)
+    paging=combo(2,'翻页键',[('comma-period','， / 。 （逗号 / 句号）'),
+                             ('minus-equal','- / = （减号 / 等号）'),
+                             ('pageup-pagedown','仅 PageUp / PageDown')],settings.paging)
     abbr=Gtk.CheckButton(label='启用声母简拼和混输')
     abbr.set_active(settings.abbreviation)
-    grid.attach(abbr,0,2,2,1)
-    note=Gtk.Label(label='完整双拼与错键纠错保留。保存后下一次输入生效；\n当前输入完成前不会改变候选。',xalign=0)
+    grid.attach(abbr,0,3,2,1)
+    note=Gtk.Label(label='PageUp / PageDown 始终可用。候选确认后输入标点。\n完整双拼和错键纠错保留，设置在下一次输入生效。',xalign=0)
     note.set_line_wrap(True)
-    grid.attach(note,0,3,2,1)
+    grid.attach(note,0,4,2,1)
     dlg.show_all()
-    return dlg,lambda:Settings(int(page.get_active_id()),layout.get_active_id(),abbr.get_active())
+    return dlg,lambda:Settings(int(page.get_active_id()),layout.get_active_id(),abbr.get_active(),paging.get_active_id())
 
 
 def main():

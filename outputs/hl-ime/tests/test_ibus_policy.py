@@ -7,9 +7,10 @@ from tempfile import TemporaryDirectory
 
 sys.path.insert(0, os.getenv('HL_IBUS_DIR',str(Path(__file__).resolve().parents[1]/'ibus')))
 from core import Choice
+from composer import Composer
 from settings import Settings,load_settings,save_settings
 from engine import (candidate_label,display_width,engine_flags,
-                    lookup_orientation,IBus,LOOKUP_WIDTH_LIMIT)
+                    lookup_orientation,key_name,IBus,LOOKUP_WIDTH_LIMIT)
 
 
 class PolicyTests(unittest.TestCase):
@@ -37,15 +38,38 @@ class PolicyTests(unittest.TestCase):
         with TemporaryDirectory() as d:
             path=Path(d)/'settings.json'
             self.assertEqual(load_settings(path),Settings())
-            expected=Settings(7,'vertical',True)
+            expected=Settings(7,'vertical',True,'minus-equal')
             save_settings(expected,path)
             self.assertEqual(load_settings(path),expected)
-            path.write_text('{"page_size":0,"layout":"unknown","abbreviation":12}')
+            path.write_text('{"page_size":7,"layout":"horizontal","abbreviation":true}')
+            self.assertEqual(load_settings(path),Settings(7,'horizontal',True,'comma-period'))
+            path.write_text('{"page_size":0,"layout":"unknown","abbreviation":12,"paging":"invalid"}')
             self.assertEqual(load_settings(path),Settings())
         self.assertEqual(lookup_orientation(['北京'],'vertical'),IBus.Orientation.VERTICAL)
         self.assertEqual(lookup_orientation(['中'*80],'horizontal'),IBus.Orientation.HORIZONTAL)
         self.assertEqual(engine_flags({},abbreviation=True),0)
         self.assertEqual(engine_flags({},abbreviation=False),2)
+
+    def test_paging_edges_without_model(self):
+        composer=Composer(None,page_size=5)
+        # Single-page candidates must never commit on the paging keys.
+        composer.keys='ni'
+        composer.cursor=2
+        composer.items=[Choice('你',2)]
+        for key in (',','.','，','。','Page_Up','Page_Down'):
+            self.assertEqual(composer.handle(key),(True,''))
+            self.assertEqual((composer.keys,composer.selected),('ni',0))
+        # No candidates means normal punctuation, not a consumed page key.
+        composer.items=[]
+        self.assertEqual(composer.handle(','),(True,'ni，'))
+        self.assertEqual(composer.handle('.'),(True,'。'))
+        composer.numeric=True
+        self.assertEqual(composer.handle('.'),(False,''))
+        composer.ascii=True
+        self.assertEqual(composer.handle(','),(False,''))
+        self.assertEqual(composer.handle('.'),(False,''))
+        for char in ('，','。'):
+            self.assertEqual(key_name(IBus.unicode_to_keyval(char)),char)
 
     def test_labels_preserve_word_and_kind_semantics(self):
         self.assertEqual(candidate_label(Choice('你',1,1)),'你')

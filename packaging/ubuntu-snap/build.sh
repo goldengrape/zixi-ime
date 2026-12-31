@@ -25,12 +25,13 @@ cp "$repo/outputs/hl-ime/licenses/"* "$stage/licenses/"
 # Keep the original Compact distribution immutable. Apply only this
 # desktop frontend revision, then hash the exact installed file set.
 install -m 0644 "$repo/outputs/hl-ime/ibus/engine.py" "$stage/ibus/engine.py"
+install -m 0644 "$repo/outputs/hl-ime/ibus/composer.py" "$stage/ibus/composer.py"
 install -m 0644 "$repo/outputs/hl-ime/ibus/settings.py" "$stage/ibus/settings.py"
 (cd "$stage" && awk '{print $2}' "$repo/experiments/compact/lock.sha256" |
     xargs sha256sum > meta/compact-lock.sha256)
 (cd "$stage" && sha256sum ibus/settings.py >> meta/compact-lock.sha256)
 snap pack --check-skeleton "$stage"
-name=hl-ime_0.3.0-compact.4_amd64.snap
+name=hl-ime_0.3.0-compact.5_amd64.snap
 test ! -e "$out/$name"
 snap pack --filename="$name" --compression=xz "$stage" "$out"
 cd "$out"

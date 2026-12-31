@@ -28,9 +28,10 @@ with TemporaryDirectory() as d:
         dlg,read=original(s)
         def change():
             combos=widgets(dlg,Gtk.ComboBoxText)
-            assert len(combos)==2
+            assert len(combos)==3
             next(c for c in combos if c.get_active_id()=='5').set_active_id('7')
             next(c for c in combos if c.get_active_id()=='auto').set_active_id('vertical')
+            next(c for c in combos if c.get_active_id()=='comma-period').set_active_id('minus-equal')
             widgets(dlg,Gtk.CheckButton)[0].set_active(True)
             dlg.response(Gtk.ResponseType.OK)
             return False
@@ -38,11 +39,11 @@ with TemporaryDirectory() as d:
         return dlg,read
     settings.build_dialog=select
     settings.main()
-    expected=settings.Settings(7,'vertical',True)
+    expected=settings.Settings(7,'vertical',True,'minus-equal')
     assert settings.load_settings()==expected
     # Read in an entirely new interpreter to confirm persisted process state.
     subprocess.run([sys.executable,'-B','-c',
-        "import sys;sys.path.insert(0,sys.argv[1]);from settings import *;assert load_settings()==Settings(7,'vertical',True)",
+        "import sys;sys.path.insert(0,sys.argv[1]);from settings import *;assert load_settings()==Settings(7,'vertical',True,'minus-equal')",
         str(Path(settings.__file__).parent)],check=True)
     def reopen(s):
         assert s==expected
