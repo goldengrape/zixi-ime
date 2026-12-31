@@ -37,6 +37,16 @@ Layout=
 [GroupOrder]
 0=Default
 PROFILE
+# Recreate the reported 2/2 conflict in a disposable DB only.
+mkdir -p "$XDG_DATA_HOME/hl-ime"
+/usr/bin/python3 - <<'PYFIX'
+import os,sqlite3
+from pathlib import Path
+p=Path(os.environ['XDG_DATA_HOME'])/'hl-ime'/'words.sqlite3'
+with sqlite3.connect(p) as c:
+    c.execute('CREATE TABLE words(code TEXT NOT NULL,word TEXT NOT NULL,times INTEGER NOT NULL,updated INTEGER NOT NULL,PRIMARY KEY(code,word))')
+    c.executemany('INSERT INTO words VALUES (?,?,?,?)',[('bhwo','帮我',2,1),('bhwo','棒我',2,2)])
+PYFIX
 dbus-run-session -- bash -c '
 set -e
 "$1" --disable=all --enable=dbus,dbusfrontend,keyboard,hlmspy -D >"$XDG_RUNTIME_DIR/fcitx.log" 2>&1 &

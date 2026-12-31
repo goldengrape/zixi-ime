@@ -10,6 +10,7 @@ cd "$p"
 sha256sum --quiet -c meta/compact-lock.sha256
 snap pack --check-skeleton "$p"
 HL_IBUS_DIR="$p/ibus" /usr/bin/python3 -B "$repo/outputs/hl-ime/tests/test_ibus_policy.py"
+HL_IBUS_DIR="$p/ibus" /usr/bin/python3 -B "$repo/outputs/hl-ime/tests/test_personalization.py"
 env -i PATH=/usr/bin:/bin HOME="$t" "$p/bin/decode" --verify --top 3 nihk | tee "$t/decode.log"
 grep -q '你好' "$t/decode.log"
 mkdir -m 0700 "$t/components" "$t/home"

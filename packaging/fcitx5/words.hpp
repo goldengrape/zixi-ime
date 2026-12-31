@@ -43,7 +43,8 @@ class Words {
     const std::filesystem::path path_;
     Db db_{nullptr,sqlite3_close};
     bool enabled_=true;
-    std::unordered_map<std::string,std::vector<std::string>> learned_;
+    struct Personal { std::string word; int count; };
+    std::unordered_map<std::string,std::vector<Personal>> learned_;
     static bool valid(const std::string &code,const std::string &text) {
         return !code.empty() && code.size()<=24 && !text.empty() &&
             code.find_first_not_of("abcdefghijklmnopqrstuvwxyz;")==std::string::npos &&
@@ -86,7 +87,6 @@ class Words {
         return p ? p : code;
     }
     void reload() {
-        for (const auto &[code,words]:learned_) for (const auto &word:words) hl_boost(h_,code.c_str(),word.c_str(),0.);
         learned_.clear();
         auto q=stmt("SELECT code,word,times FROM words ORDER BY updated DESC LIMIT 4096");
         for (;q && sqlite3_step(q.get())==SQLITE_ROW;) {
@@ -95,10 +95,10 @@ class Words {
             std::string code(reinterpret_cast<const char *>(a),sqlite3_column_bytes(q.get(),0));
             std::string word(reinterpret_cast<const char *>(b),sqlite3_column_bytes(q.get(),1));
             if (!valid(code,word)) continue;
-            learned_[code].push_back(word);
-            if (code.size()==2*size_t(g_utf8_strlen(word.c_str(),word.size())))
-                hl_boost(h_,code.c_str(),word.c_str(),std::min(3.,.75+.4*std::log1p(std::max(0,sqlite3_column_int(q.get(),2)))));
+            learned_[code].push_back({std::move(word),std::clamp(sqlite3_column_int(q.get(),2),0,10000)});
         }
+        // Stable sort: recency breaks equal-count ties only.
+        for (auto &[code,words]:learned_) std::stable_sort(words.begin(),words.end(),[](const Personal &a,const Personal &b){return a.count>b.count;});
     }
     void edit(const std::string &raw,const std::string &word,bool forget=false) {
         if (!valid(raw,word) || !open()) return;
@@ -119,17 +119,34 @@ class Words {
     }
     void supplement(const std::string &code,std::vector<Choice> &items,std::string &hint,size_t limit) const {
         if (learned_.empty()) return;
-        if (auto it=learned_.find(normalize(code)); it!=learned_.end()) {
+        if (auto it=learned_.find(normalize(code));it!=learned_.end()) {
+            auto bonus=[](int n){return std::min(3.,.6*std::log1p(n));};
             const auto &words=it->second;
-            std::erase_if(items,[&](const auto &c) { return c.used==code.size() &&
-                std::find(words.begin(),words.end(),c.text)!=words.end(); });
-            for (size_t i=0;i<std::min<size_t>(5,words.size());++i) items.insert(items.begin()+i,{words[i],code.size(),5});
-            if (!hint.starts_with(words[0])) hint.clear();
+            std::unordered_map<std::string,int> counts;
+            for (const auto &w:words) counts.emplace(w.word,w.count);
+            struct Ranked { double cost; Choice item; };
+            std::vector<Ranked> scored;
+            for (size_t i=0;i<items.size();++i) {
+                auto &item=items[i]; int n=0;
+                if (item.used==code.size()) if (auto c=counts.find(item.text);c!=counts.end()) {
+                    n=c->second; counts.erase(c);
+                    if(n) item.kind=5;
+                }
+                scored.push_back({std::log(double(i+1))-bonus(n),std::move(item)});
+            }
+            size_t added=0;
+            for (const auto &w:words) if(w.count && counts.contains(w.word)) {
+                scored.push_back({std::log(5.)-bonus(w.count),{w.word,code.size(),5}});
+                if (++added==5) break;
+            }
+            std::stable_sort(scored.begin(),scored.end(),[](const Ranked &a,const Ranked &b){return a.cost<b.cost;});
+            items.clear(); for (auto &v:scored) items.push_back(std::move(v.item));
+            if (!items.empty() && !hint.starts_with(items.front().text)) hint.clear();
         }
         for (size_t i=std::min<size_t>(24,code.size()-1)/2*2;i>=2;i-=2) {
             auto it=learned_.find(normalize(code.substr(0,i)));
             if (it==learned_.end()) continue;
-            const auto &w=it->second[0];
+            const auto &w=it->second[0].word;
             if (std::none_of(items.begin(),items.end(),[&](const auto &c){return c.used==i && c.text==w;}))
                 items.insert(items.begin()+std::min<size_t>(5,items.size()),{w,i,5});
             break;

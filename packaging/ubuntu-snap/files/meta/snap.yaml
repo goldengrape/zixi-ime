@@ -1,5 +1,5 @@
 name: hl-ime
-version: '0.3.0-compact.5'
+version: '0.3.0-compact.6'
 summary: Offline Microsoft Double Pinyin
 description: |
   HL-IME is a local Chinese Microsoft double-pinyin input method.

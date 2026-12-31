@@ -1,4 +1,4 @@
-# HL-IME Ubuntu Snap 0.3.0-compact.5
+# HL-IME Ubuntu Snap 0.3.0-compact.6
 
 本源码仓不提供模型及现成 Snap。以下为具备合法、对应资产后的历史构建、安装说明。
 
@@ -26,9 +26,9 @@
 在包所在目录执行：
 
 ```sh
-sha256sum -c hl-ime_0.3.0-compact.5_amd64.snap.sha256
+sha256sum -c hl-ime_0.3.0-compact.6_amd64.snap.sha256
 sudo apt install ibus python3-gi gir1.2-ibus-1.0 gir1.2-gtk-3.0
-sudo snap install --dangerous --classic ./hl-ime_0.3.0-compact.5_amd64.snap
+sudo snap install --dangerous --classic ./hl-ime_0.3.0-compact.6_amd64.snap
 snap run hl-ime --verify nihk
 ```
 
@@ -60,7 +60,7 @@ CLI 测试：`snap run hl-ime nihk` 或 `snap run hl-ime --interactive`。
 
 ```sh
 packaging/ubuntu-snap/build.sh /private/path/to/compact/dist packaging/ubuntu-snap/dist
-packaging/ubuntu-snap/test.sh packaging/ubuntu-snap/dist/hl-ime_0.3.0-compact.5_amd64.snap
+packaging/ubuntu-snap/test.sh packaging/ubuntu-snap/dist/hl-ime_0.3.0-compact.6_amd64.snap
 ```
 
 打包使用 snapd 自身的 `snap pack`（无需 Snapcraft），先校验 12 个锁定源文件，再覆盖当前前端 engine.py、加入 settings.py、生成包内实际文件校验清单，
@@ -119,3 +119,5 @@ Snap 元数据经 `snap pack --check-skeleton` 核对。离线能运行的 CLI�
 ### .5 翻页键回归
 
 已完成原构建环境中的隔离 IBus 和 GTK 控件回归：6 项策略单元测试、三种翻页设置、实体标点键和中文逗号/句号键值、数字选词、PageUp/PageDown、保存与重启持久化均通过。当前公开仓仅同步源码与测试，不分发这些构建所使用的模型或安装包。
+
+.6 个性化排序修复不改变模型与数据库；不再无条件置顶个人词，普通首选不学习。见[测试说明](../../experiments/personalization-20261231/README.md)。

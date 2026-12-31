@@ -59,6 +59,14 @@ for code, word in [("nihk","你好"),("bzj;","北京")]:
     assert line[6]==2 and len(line[4])==9 and line[4][0][1]==word, line # Horizontal
     assert key(" ") and commits()[-1]==word
     print(f"{code} => {word}, horizontal / 9")
+f("Reset")
+enter("bhwo")
+assert ui()[4][0][1].startswith("帮我"),ui()[4]
+assert key(" ") and commits()[-1]=="帮我"
+db=Path(os.environ["XDG_DATA_HOME"])/"hl-ime"/"words.sqlite3"
+assert sqlite3.connect(db).execute("SELECT times FROM words WHERE code='bhwo' AND word='帮我'").fetchone()==(2,)
+print("2/2 conflict: 帮我 retained; ordinary first choice count unchanged")
+f("Reset")
 enter("wzrrudpnuurufa")
 line=ui()
 assert line[6]==1 and len(line[4])==9, line # Vertical
@@ -90,8 +98,11 @@ for secret in [1<<3,1<<36]:
     assert commits()[-1]==second
     f("SetCapability","(t)",(flags,))
 print("explicit learning, password and sensitive-field passthrough verified")
+f("Reset")
 enter("nihk")
-assert ui()[4][0][1].startswith(second)
+assert ui()[4][0][1]=="你好",ui()[4]
+assert any(v[1].startswith(second) for v in ui()[4]),ui()[4]
+print("single secondary choice remains visible and does not displace model first")
 assert key(0xff1b)
 assert not ui()[4]
 assert key(",") and commits()[-1]=="，"

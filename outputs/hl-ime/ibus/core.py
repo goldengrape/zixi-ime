@@ -134,18 +134,20 @@ class UserWords:
         return bool(CODE.fullmatch(code) and HAN.fullmatch(word))
 
     def reload(self):
-        for code,rows in self.words.items():
-            for word in rows:
-                self.native.boost(code,word,0.)
         self.words.clear()
         if self.conn:
             for code,word,n in self.conn.execute(
                     'SELECT code,word,times FROM words ORDER BY updated DESC LIMIT 4096'):
-                if not self.valid(code,word):
-                    continue
-                self.words.setdefault(code,[]).append(word)
-                if len(code)==2*len(word):
-                    self.native.boost(code,word,min(3.,.75+.4*math.log1p(max(n,0))))
+                if self.valid(code,word):
+                    self.words.setdefault(code,[]).append((word,max(0,min(n,10000))))
+            for rows in self.words.values():
+                # Stable sort: recency breaks equal-count ties only.
+                rows.sort(key=lambda item:-item[1])
+
+    @staticmethod
+    def bonus(count):
+        # With one or two selections, even rank 2 cannot overtake model rank 1.
+        return min(3.,.6*math.log1p(count))
 
     def remember(self, code, word):
         if not self.enabled or not self.valid(code,word):
@@ -186,22 +188,37 @@ class UserWords:
             self.reload()
 
     def query(self, code, left='',limit=36):
-        items,hint=self.native.query(code,left,limit)
-        normalized=self.native.normalized(code) or code
+        normalized=(self.native.normalized(code) or code) if self.words else code
         chosen=self.words.get(normalized,[])
+        # Probe at least the normal UI candidate depth when personal entries
+        # are present, so ordinary model candidates are not mistaken for new words.
+        items,hint=self.native.query(code,left,max(45,limit) if chosen else limit)
         if chosen:
-            items=[Choice(word,len(code),5) for word in chosen[:5]]+[
-                item for item in items if item.text not in chosen or item.used!=len(code)]
-            if not hint.startswith(chosen[0]):
+            counts=dict(chosen)
+            scored=[]
+            seen=set()
+            for rank,item in enumerate(items,1):
+                n=counts.get(item.text,0) if item.used==len(code) else 0
+                if n:
+                    seen.add(item.text)
+                    item=Choice(item.text,item.used,5)
+                scored.append((math.log(rank)-self.bonus(n),item))
+            # The user may create words beyond the system lexicon. Give the
+            # five most selected missing words a bounded rank-5 prior.
+            for word,n in [(word,n) for word,n in chosen if n and word not in seen][:5]:
+                scored.append((math.log(5)-self.bonus(n),Choice(word,len(code),5)))
+            scored.sort(key=lambda pair:pair[0])
+            items=[item for _,item in scored]
+            if items and not hint.startswith(items[0].text):
                 hint=''
-        # Custom words at the beginning of longer compositions can be selected
-        # even when they are outside the system lexicon.
+        # Custom words at the beginning of longer compositions remain
+        # visible below the first five model candidates, most selected first.
         for i in range(min(24,len(code)-1)//2*2,1,-2):
             if not self.words:
                 break
             key=self.native.normalized(code[:i]) or code[:i]
             if key in self.words:
-                w=self.words[key][0]
+                w=self.words[key][0][0]
                 if not any(c.used==i and c.text==w for c in items):
                     items.insert(min(len(items),5),Choice(w,i,5))
                 break

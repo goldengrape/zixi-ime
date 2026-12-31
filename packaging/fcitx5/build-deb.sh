@@ -12,7 +12,7 @@ multiarch=$(gcc -print-multiarch)
 work=$(mktemp -d)
 trap 'rm -rf -- "$work"' EXIT
 stage="$work/root"
-version=0.3.0+compact.1
+version=0.3.0+compact.2
 name="hl-ime-fcitx5_${version}_amd64.deb"
 test ! -e "$out/$name"
 mkdir -p "$stage"/{DEBIAN,usr/share/doc/hl-ime-fcitx5}

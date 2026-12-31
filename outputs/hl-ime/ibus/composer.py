@@ -102,8 +102,8 @@ class Composer:
         item=self.items[index]
         if not 0<item.used<=len(self.keys): return ''
         code=self.keys[:item.used]
-        remember=(item.kind in (0,4,5) and item.used==2*len(item.text)
-                  and (index!=0 or self.parts))
+        remember=bool(item.kind in (0,4,5) and item.used==2*len(item.text)
+                       and (index!=0 or self.parts))
         self.parts.append((code,item.text,bool(remember)))
         self.keys=self.keys[item.used:]
         self.cursor=len(self.keys)
