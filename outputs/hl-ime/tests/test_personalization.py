@@ -31,6 +31,18 @@ class PersonalTests(unittest.TestCase):
         for left in contexts:
             self.native.reset();self.assertEqual(self.store.query('bhwo',left,45)[0][0].text,'帮我')
         print('25 contexts × two histories retain 帮我',flush=True)
+    def test_common_word_uihb(self):
+        contexts=['','有','什么','这个','那','有些','某个','在这种','在那个','我小']
+        # Synthetic counts cover one/two accidental choices and the reported
+        # 1/2/3 conflict; no actual user database is used for replay.
+        for counts in [(0,1,1),(0,2,2),(1,2,3)]:
+            self.store.clear()
+            for word,n in zip(('时候','时后','是后'),counts):
+                for _ in range(n):self.store.remember('uihb',word)
+            for left in contexts:
+                self.native.reset()
+                self.assertEqual(self.store.query('uihb',left,45)[0][0].text,'时候')
+        print('uihb 10 contexts × three histories retain 时候',flush=True)
     def test_repeated_selection_outweighs_recency(self):
         for n in range(3):
             c=self.prepare('ni');i=next(i for i,x in enumerate(c.items) if x.text=='尼')
